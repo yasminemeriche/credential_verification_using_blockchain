@@ -1,0 +1,50 @@
+
+
+  CredentialRegistry
+    deployment
+      ✔ sets the deployer as admin (703ms)
+      ✔ does not make the deployer an issuer automatically
+    issuer management
+      ✔ admin can add an issuer and the event is emitted
+      ✔ rejects adding the same issuer twice
+      ✔ rejects adding the zero address
+      ✔ rejects addIssuer / removeIssuer from a non-admin
+      ✔ admin can remove an issuer and the event is emitted
+      ✔ rejects removing the zero address
+      ✔ rejects removing a wallet that is not an issuer
+    issuing
+      ✔ stores all seven fields correctly
+      ✔ emits CredentialIssued
+      ✔ records issuerAddress as the caller (not a parameter)
+      ✔ adds the ID to the student's list (multiple credentials)
+      ✔ returns an empty list for a wallet with no credentials
+      ✔ rejects issuance from an unauthorized wallet
+      ✔ rejects issuance from the admin if the admin was never added as issuer
+      ✔ rejects a duplicate credential ID
+      ✔ rejects a zero credential ID
+      ✔ rejects a zero student address
+      ✔ rejects a zero document hash
+      ✔ rejects an empty title
+      ✔ accepts a title of exactly 100 bytes and rejects 101
+      ✔ measures the title limit in UTF-8 bytes, not characters
+    reading
+      ✔ anyone can read an existing credential
+      ✔ credentialExists is true for issued and false for unknown IDs
+      ✔ getCredential reverts for an unknown ID
+    revocation
+      ✔ original issuer can revoke; event emitted; only `revoked` changes
+      ✔ admin can revoke a credential issued by someone else
+      ✔ revoked credentials stay in the student's list
+      ✔ rejects revocation by an unauthorized wallet
+      ✔ rejects revocation by the student (holder)
+      ✔ rejects revocation by a different authorized issuer
+      ✔ rejects a second revocation
+      ✔ rejects revoking an unknown credential
+    issuer removal
+      ✔ blocks future issuance but keeps old records
+      ✔ a removed issuer can no longer revoke its earlier credentials, but the admin can
+      ✔ an issuer that is authorized again regains the right to revoke its own credentials
+
+
+  37 passing (1s)
+
