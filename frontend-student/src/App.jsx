@@ -130,18 +130,10 @@ function App() {
 
           <div className="nav-item active">
             <span className="nav-icon">▦</span>
-            Dashboard
-          </div>
-
-          <div className="nav-item">
-            <span className="nav-icon">▤</span>
             My Credentials
           </div>
 
-          <div className="nav-item">
-            <span className="nav-icon">⌕</span>
-            Verification
-          </div>
+          
         </div>
 
         <div className="sidebar-bottom">
