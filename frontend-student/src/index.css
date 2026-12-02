@@ -708,3 +708,129 @@ button {
   text-align: center;
   margin: 0;
 }
+
+/* Blockchain integration: refresh, verification link, PDF check, mock banner */
+
+.mock-banner {
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff6e5;
+  color: #7a4b00;
+  font-size: 12px;
+}
+
+.mock-banner strong {
+  margin-right: 8px;
+  letter-spacing: 0.06em;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-button:disabled,
+.verify-button-small:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.verify-link {
+  display: inline-block;
+  margin-top: 10px;
+  margin-left: 12px;
+  color: #6257d9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verify-panel {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px dashed #d9d6f5;
+  border-radius: 10px;
+  background: #fbfaff;
+}
+
+.verify-panel-title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verify-file-input {
+  display: none;
+}
+
+.verify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verify-button-small {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: #6257d9;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.verify-file-name,
+.verify-note {
+  margin: 8px 0 0;
+  color: #8a8ca3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.verify-panel .error-message {
+  margin-top: 10px;
+}
+
+.verify-result {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.verify-result strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.verify-result p {
+  margin: 0;
+}
+
+.verify-result .verify-hash {
+  margin-top: 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.verify-result--valid {
+  background: #eaf8f1;
+  color: #23784f;
+}
+
+.verify-result--mismatch,
+.verify-result--revoked {
+  background: #fff0f0;
+  color: #c34848;
+}
+
+.verify-result--notFound {
+  background: #f1f1f6;
+  color: #4d4f66;
+}
+
+.connect-error {
+  margin-top: 14px;
+}
