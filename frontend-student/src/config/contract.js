@@ -1,16 +1,22 @@
-
 import { BrowserProvider, Contract } from "ethers";
 
-// Contract address supplied by Aya after deployment.
+/*
+  Deployment settings. The defaults are the same values the verification and
+  issuer app uses (frontend/src/config/chain.js), so both apps read the same
+  contract. A test in frontend/src/test/student_app.test.js checks they match.
+  Override them with VITE_CONTRACT_ADDRESS / VITE_CHAIN_ID in frontend-student/.env.
+*/
 export const CONTRACT_ADDRESS =
-  import.meta.env.VITE_CONTRACT_ADDRESS;
+  import.meta.env.VITE_CONTRACT_ADDRESS ||
+  "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 
-// Network ID selected for the team deployment.
-export const EXPECTED_CHAIN_ID = Number(
-  import.meta.env.VITE_CHAIN_ID || 31337
-);
+export const EXPECTED_CHAIN_ID = Number(import.meta.env.VITE_CHAIN_ID || 31337);
 
-// Only the functions needed by the student dashboard.
+// Public verification page (served by frontend/, see APP_BASE_URL there).
+export const VERIFICATION_BASE_URL =
+  import.meta.env.VITE_VERIFICATION_BASE_URL || "http://localhost:5173";
+
+// Read-only functions only: the student app cannot issue or revoke.
 export const CONTRACT_ABI = [
   "function getCredentialsByStudent(address student) view returns (bytes32[])",
 
@@ -19,28 +25,49 @@ export const CONTRACT_ABI = [
   "function credentialExists(bytes32 id) view returns (bool)"
 ];
 
-// Create a connection to the deployed contract.
-export async function getCredentialContract() {
-  if (!window.ethereum) {
-    throw new Error("MetaMask is not installed.");
+// Errors the dashboard explains to the student.
+export class StudentAppError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "StudentAppError";
+    this.code = code;
+  }
+}
+
+// Create a connection to the deployed contract, after checking the wallet,
+// the network and that the contract really exists at the address.
+export async function getCredentialContract({
+  ethereum = typeof window !== "undefined" ? window.ethereum : undefined,
+  address = CONTRACT_ADDRESS,
+  chainId = EXPECTED_CHAIN_ID
+} = {}) {
+  if (!ethereum) {
+    throw new StudentAppError("NO_WALLET", "MetaMask is not installed.");
   }
 
-  if (!CONTRACT_ADDRESS) {
-    throw new Error("Contract address has not been configured.");
+  if (!address) {
+    throw new StudentAppError("NO_ADDRESS", "Contract address has not been configured.");
   }
 
-  // Connect Ethers to MetaMask.
-  const provider = new BrowserProvider(window.ethereum);
+  // A new provider each time, so a network switch is never hidden by a cache.
+  const provider = new BrowserProvider(ethereum);
 
-  // Check that MetaMask uses the correct blockchain.
   const network = await provider.getNetwork();
-
-  if (Number(network.chainId) !== EXPECTED_CHAIN_ID) {
-    throw new Error("Please switch MetaMask to the project network.");
+  if (Number(network.chainId) !== chainId) {
+    throw new StudentAppError(
+      "WRONG_NETWORK",
+      `MetaMask is on chain ${network.chainId}. Switch it to the project network (chain ${chainId}).`
+    );
   }
 
-  // Create a contract instance for reading blockchain records.
-  return new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
+  if ((await provider.getCode(address)) === "0x") {
+    throw new StudentAppError(
+      "NO_CONTRACT",
+      "No credential registry is deployed at the configured address on this network."
+    );
+  }
+
+  return new Contract(address, CONTRACT_ABI, provider);
 }
 
 

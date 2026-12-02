@@ -1,7 +1,10 @@
 
-import { useEffect, useState } from "react";
-import { BrowserProvider } from "ethers";
-import { getStudentCredentials } from "./services/credentialService";
+import { useEffect, useRef, useState } from "react";
+import { BrowserProvider, getAddress } from "ethers";
+import { getStudentCredentials, STUDENT_MODE } from "./services";
+import { VERIFICATION_BASE_URL } from "./config/contract";
+import CredentialVerifier from "./components/CredentialVerifier";
+import { describeError } from "./utils/errors";
 import "./index.css";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -12,27 +15,41 @@ function App() {
   const [error, setError] = useState("");
   const [qrCredential, setQrCredential] = useState(null);
 
-  function getVerificationUrl(credentialId) {
-    const baseUrl =
-      import.meta.env.VITE_VERIFICATION_BASE_URL ||
-      window.location.origin;
+  // Only the newest request may update the list, so a slow answer for a
+  // previous wallet can never replace the current wallet's credentials.
+  const requestRef = useRef(0);
+  const accountRef = useRef("");
 
-    return `${baseUrl}/verify/${credentialId}`;
+  function getVerificationUrl(credentialId) {
+    return `${VERIFICATION_BASE_URL}/verify/${credentialId}`;
+  }
+
+  // Shows a wallet, clearing everything that belonged to the previous one.
+  function showAccount(address) {
+    requestRef.current += 1;
+    accountRef.current = address;
+    setAccount(address);
+    setCredentials([]);
+    setQrCredential(null);
+    setError("");
   }
 
   async function loadCredentials(address) {
+    const request = ++requestRef.current;
     try {
       setLoading(true);
       setError("");
 
       const records = await getStudentCredentials(address);
-      setCredentials(records);
+      if (request === requestRef.current) setCredentials(records);
     } catch (err) {
       console.error(err);
-      setError("Could not retrieve credentials. Please try again.");
-      setCredentials([]);
+      if (request === requestRef.current) {
+        setError(describeError(err));
+        setCredentials([]);
+      }
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   }
 
@@ -51,46 +68,69 @@ function App() {
       const signer = await provider.getSigner();
       const address = await signer.getAddress();
 
-      setAccount(address);
+      showAccount(address);
       await loadCredentials(address);
     } catch (err) {
       console.error(err);
       setError(
-        err.code === 4001
+        err.code === 4001 || err.code === "ACTION_REJECTED"
           ? "You rejected the wallet connection request."
-          : "Wallet connection failed."
+          : describeError(err)
       );
     }
   }
 
   function disconnectWallet() {
-    setAccount("");
-    setCredentials([]);
-    setError("");
+    showAccount("");
+    setLoading(false);
   }
 
   useEffect(() => {
     if (!window.ethereum) return;
 
+    // A different MetaMask account: clear the old wallet's data at once.
     async function handleAccountsChanged(accounts) {
       if (accounts.length === 0) {
         disconnectWallet();
         return;
       }
 
-      const newAddress = accounts[0];
-      setAccount(newAddress);
+      const newAddress = getAddress(accounts[0]);
+      showAccount(newAddress);
       await loadCredentials(newAddress);
     }
 
+    // Another network: reload, which re-checks the chain and the contract.
+    async function handleChainChanged() {
+      const current = accountRef.current;
+      if (!current) return;
+      showAccount(current);
+      await loadCredentials(current);
+    }
+
     window.ethereum.on("accountsChanged", handleAccountsChanged);
+    window.ethereum.on("chainChanged", handleChainChanged);
+
+    // Reconnect silently if this site is already connected in MetaMask.
+    if (STUDENT_MODE === "real") {
+      window.ethereum
+        .request({ method: "eth_accounts" })
+        .then((accounts) => {
+          if (accounts.length > 0 && !accountRef.current) {
+            handleAccountsChanged(accounts);
+          }
+        })
+        .catch(() => {});
+    }
 
     return () => {
       window.ethereum.removeListener(
         "accountsChanged",
         handleAccountsChanged
       );
+      window.ethereum.removeListener("chainChanged", handleChainChanged);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function formatDate(timestamp) {
@@ -149,6 +189,13 @@ function App() {
       </aside>
 
       <main className="main-content">
+        {STUDENT_MODE === "mock" && (
+          <div className="mock-banner" role="status">
+            <strong>MOCK MODE</strong> Sample credentials only. No blockchain is
+            read. Remove VITE_STUDENT_SERVICE=mock to use the real registry.
+          </div>
+        )}
+
         <header className="topbar">
           <div>
             <p className="breadcrumb">Student Portal / Dashboard</p>
@@ -204,6 +251,13 @@ function App() {
           </section>
         )}
 
+        {/* Connection errors (rejected request, no MetaMask) before any wallet is shown. */}
+        {!account && error && (
+          <div className="error-message connect-error" role="alert">
+            {error}
+          </div>
+        )}
+
         {account && (
           <>
             <section className="stats-grid">
@@ -245,9 +299,19 @@ function App() {
                   </p>
                 </div>
 
-                <span className="record-count">
-                  {credentials.length} records
-                </span>
+                <div className="section-actions">
+                  <span className="record-count">
+                    {credentials.length} records
+                  </span>
+                  <button
+                    type="button"
+                    className="qr-button"
+                    onClick={() => loadCredentials(account)}
+                    disabled={loading}
+                  >
+                    {loading ? "Refreshing..." : "Refresh"}
+                  </button>
+                </div>
               </div>
 
               {loading && (
@@ -345,7 +409,21 @@ function App() {
                             <p>Scan to verify this credential</p>
                           </div>
                         )}
+
+                        <a
+                          className="verify-link"
+                          href={getVerificationUrl(credential.credentialId)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open public verification page
+                        </a>
                       </div>
+
+                      <CredentialVerifier
+                        credentialId={credential.credentialId}
+                        account={account}
+                      />
 
                       <div className="card-footer">
                         <span>Blockchain record</span>

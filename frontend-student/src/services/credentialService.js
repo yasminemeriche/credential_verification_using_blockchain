@@ -1,3 +1,4 @@
+import { decideResult, hashFile } from "../utils/verification";
 
 /*
   MOCK SERVICE
@@ -75,4 +76,14 @@ export async function getStudentCredentials(studentAddress) {
 
   // Simulate the response of a blockchain read operation.
   return mockCredentials;
+}
+
+// Mock version of the document check: same hashing and decision rules as the
+// real service, against the sample records above (their hashes are fake, so
+// any real PDF gives "mismatch").
+export async function verifyCredentialDocument(credentialId, file, studentAddress) {
+  const records = await getStudentCredentials(studentAddress || "0x0");
+  const record = records.find((item) => item.credentialId === credentialId) ?? null;
+  const computedHash = await hashFile(file);
+  return { result: decideResult(record, computedHash), computedHash, record };
 }
