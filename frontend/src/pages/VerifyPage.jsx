@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import NetworkBadge from "../components/verify/NetworkBadge";
 import CredentialIdInput from "../components/verify/CredentialIdInput";
 import PdfDropzone from "../components/verify/PdfDropzone";
 import ResultBanner from "../components/verify/ResultBanner";
@@ -130,8 +129,6 @@ export default function VerifyPage() {
             using the blockchain.
           </p>
         </div>
-
-        <NetworkBadge />
       </header>
 
       <div className="verify-layout">
