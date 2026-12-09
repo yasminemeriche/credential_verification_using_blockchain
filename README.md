@@ -124,7 +124,7 @@ The complete project report includes the system architecture, smart contract imp
 
 ## Demo
 
-🎥 **[Watch the Project Demonstration]([ADD_GOOGLE_DRIVE_LINK_HERE](https://drive.google.com/drive/folders/1jtbjqOrjwyEl5p5lw4krA401CgdhGaPR?usp=sharing))**
+🎥 **[Watch the Project Demonstration](https://drive.google.com/drive/folders/1jtbjqOrjwyEl5p5lw4krA401CgdhGaPR?usp=sharing)**
 
 ## Project Contributors
 
