@@ -92,8 +92,8 @@ credential_verification_using_blockchain/
 ├── frontend-student/      # Student dashboard and QR generation
 │   └── src/
 │
-├── docs/                  # Project documentation
-│   └── Report_blockchain.pdf
+├── Report_blockchain.pdf                 # Project documentation
+│   
 │
 └── README.md
 ```
