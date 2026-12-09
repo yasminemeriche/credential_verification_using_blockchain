@@ -120,7 +120,7 @@ The project report documents the following results:
 
 The complete project report includes the system architecture, smart contract implementation, frontend modules, screenshots, security considerations, and testing results.
 
-📄 **[Read the Full Project Report](Report_blockchain.pdf)**
+📄 **[Read the Full Project Report](./Report_blockchain.pdf)**
 
 ## Demo
 
